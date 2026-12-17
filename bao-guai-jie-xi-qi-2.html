@@ -123,7 +123,7 @@
         <li><b>純文字版</b>：:femalesign:、:IV~3:、:level:、:power:、:moveset:、「Despawns X 分鐘後」。</li>
         <li><b>暴力攻X</b>：Pokemon: 名稱 (973:…:1) 格式，第一行括號最後數字是性別代碼（01/1=♂、02/2=♀、03/3=⚲ 無性別）；這種格式不寫剩餘時間（Timestamp 不是消失時間），無城市／招式時依座標反查國旗＋小地名＋城市、時區與 local time，如座標在凡爾賽就輸出 🇫🇷 Notre-Dame, Versailles（最多兩段，只把 France 換國旗），招式行省略，體型保留。已知無性別寶可夢（如三湖神、鐵啞鈴）第一行也會加 ⚲。</li>
       </ul>
-      <p>多隻一起貼時，座標就算集中列在最後，也會依國家／城市地理位置配對到對的那隻；座標不夠的會標「座標未提供」。色違已開放的寶可夢會自動在最前面加 ✨。</p>
+      <p>多隻一起貼時，座標就算集中列在最後，也會依國家／城市地理位置配對到對的那隻；座標不夠的會標「座標未提供」。<b>對不起來（國家／州矛盾，或地名跟座標反查一段都對不上）的座標不會硬亂配給剩下的怪</b>，那隻會標「座標未提供」，並提醒哪幾組座標沒配出去，請確認是不是別隻怪的座標。色違已開放的寶可夢會自動在最前面加 ✨。</p>
       <p><b>天氣加成圖表</b>（哪種天氣加成哪些屬性）：</p>
       <ul class="weather-chart" aria-label="天氣加成圖表">
         <li>☀️ 晴天：火🔥、草🌿、地面🌍</li>
@@ -2238,25 +2238,65 @@ function isStreetSeg(seg){
   return /^\s*\d{1,6}\s+[A-Za-z]/.test(seg)
     || /\b(street|st|road|rd|avenue|ave|boulevard|blvd|drive|dr|lane|ln|court|ct|place|pl|highway|hwy|parkway|pkwy|circle|cir|terrace|ter|trail|trl|way|walk|row|alley|expressway|freeway)\.?$/i.test(seg.trim());
 }
+/* 海外領地與本土算同一個國家脈絡：🇺🇸 San Juan, Puerto Rico 的座標
+   反查是 PR、🇫🇷 Réunion 反查是 RE，不可當國家對不上把座標丟掉 */
+var COUNTRY_EQUIV_GROUPS=[
+  ["US","PR","GU","VI","AS","MP","UM"],
+  ["FR","RE","GF","MQ","GP","YT","NC","PF","PM","BL","MF","WF","TF"],
+  ["NL","BQ","CW","AW","SX"],["DK","GL","FO"],["NO","SJ"],
+  ["GB","GI","IM","JE","GG","FK","SH","BM","KY","TC","VG","AI","MS","IO","PN","GS"],
+  ["CN","HK","MO"],["AU","CX","CC","NF","HM"],["NZ","CK","NU","TK"],["FI","AX"]
+];
+var COUNTRY_EQUIV={};
+COUNTRY_EQUIV_GROUPS.forEach(function(g,gi){
+  g.forEach(function(c){ COUNTRY_EQUIV[c]=gi; });
+});
+function countryCompatible(a,b){
+  if(!a || !b) return true;
+  if(a===b) return true;
+  return COUNTRY_EQUIV[a]!==undefined && COUNTRY_EQUIV[a]===COUNTRY_EQUIV[b];
+}
 function assignCoords(spawns,coords){
   /* 配對驗證：國家先分流，同城市多筆再依街道／小地名／區名／城市／郡／州
-     與座標反查結果逐段核對，不只看城市；街道對上是最強證據 */
+     與座標反查結果逐段核對，不只看城市；街道對上是最強證據。
+     對不起來就不要硬亂配對：國家／州矛盾、或原文有英文地名但座標
+     反查的街道／小地名／城市／郡／州一段都對不上時，這組座標不配給
+     這隻怪（就算它是最後剩下的座標、這隻是最後剩下的怪也一樣），
+     怪標「座標未提供」，座標列進提醒讓使用者確認。
+     例外（不是亂配、是證據夠）：原文沒地名（暴力攻）由座標補地名；
+     中文地名無法跟英文反查比對、只核對國家；反查查不到地名時
+     無法證明對不上，照舊配；座標就寫在該隻怪自己的區塊裡
+     （單筆、或非最後一筆、或每筆都有自己座標的排法）是結構證據，
+     地名寫法不同（München／Munich）也配，但國家／州矛盾仍不配。
+     座標集中列在最後時全在最後一個區塊，不算最後一隻的結構證據。
+     回傳：跟任何一隻都對不上、因此沒配出去的座標清單（提醒用） */
   var pairs=[];
+  var eligibleFor={};   /* ci -> 是否至少跟一隻怪對得起來 */
   spawns.forEach(function(sp,si){
     var textSegs=(sp.city||"").split(",").map(function(x){return x.trim();}).filter(Boolean);
     var textState=null;
-    textSegs.forEach(function(seg,idx){
-      var st=usStateOf(seg);
-      if(st && idx>0) textState=st;
+    /* 原文國家已知不是美國時，WA 這類縮寫是當地州／省（Perth, WA 是
+       西澳、不是華盛頓州），不可拿美國州去核對 */
+    if(!sp.countryCode || countryCompatible(sp.countryCode,"US")){
+      textSegs.forEach(function(seg,idx){
+        var st=usStateOf(seg);
+        if(st && idx>0) textState=st;
+      });
+    }
+    var hasLatinPlace=textSegs.some(function(seg){
+      return /[A-Za-zÀ-ÖØ-öø-ÿ]/.test(seg);
     });
     coords.forEach(function(co,ci){
-      var score=0;
+      var score=0, eligible=true;
       if(co.geo){
         var geo=co.geo;
+        var countryMismatch=!!(geo.countryCode && sp.countryCode
+          && !countryCompatible(geo.countryCode,sp.countryCode));
         if(geo.countryCode && sp.countryCode)
-          score += (geo.countryCode===sp.countryCode)? -100000 : 100000;
-        else if(geo.countryCode && geo.countryCode!=="US" && textState)
-          score += 50000;   /* 原文寫美國州、座標不在美國 */
+          score += countryMismatch? 100000 : -100000;
+        else if(geo.countryCode && !countryCompatible(geo.countryCode,"US") && textState
+                && (textState.text.length>2 || countryCompatible(sp.countryCode,"US")))
+          score += 50000;   /* 原文寫美國州全名、座標不在美國 */
         var matchedKind={};
         (geo.names||[]).forEach(function(gn){
           var hit=textSegs.some(function(seg){
@@ -2269,6 +2309,38 @@ function assignCoords(spawns,coords){
             score -= gn.weight;
           }
         });
+        var anyMatch=Object.keys(matchedKind).length>0;
+        var strongMatch=!!(matchedKind.road || matchedKind.sub || matchedKind.city);
+        /* WA／PA／MA 這類縮寫會撞名其他國家的州／省碼：Perth, WA 的
+           WA 是西澳、Belém, PA 的 PA 是帕拉州，解析時誤推成美國，
+           但城市對上＋州碼對上就是這隻的座標，國旗之後依座標修正 */
+        var stateCodeRescue=strongMatch && textState && geo.stateCode
+          && textState.abbr===geo.stateCode;
+        if(countryMismatch && !stateCodeRescue) eligible=false;
+        /* 州矛盾不硬配：Springfield, Illinois 不可配 Springfield, Missouri
+           的座標（城市同名也不算對得起來）；縮寫撞名（WA=西澳）除外 */
+        if(textState && geo.state && geo.countryCode
+           && textState.name!==segKey(geo.state)
+           && textState.abbr!==geo.stateCode
+           && (countryCompatible(geo.countryCode,"US")
+               || textState.text.length>2
+               || countryCompatible(sp.countryCode,"US")))
+          eligible=false;
+        if(textState && geo.countryCode
+           && !countryCompatible(geo.countryCode,"US")
+           && (textState.text.length>2 || countryCompatible(sp.countryCode,"US"))
+           && !stateCodeRescue)
+          eligible=false;
+        /* 原文有英文地名、座標反查也有地名，但一段都對不上：
+           這組座標不是這隻怪的，不硬配（中文地名／沒地名／反查
+           無地名時無法這樣核對，只看國家與結構證據） */
+        if(eligible && !anyMatch && hasLatinPlace
+           && (geo.names||[]).length){
+          var structural=co.block===si && (spawns.length===1
+            || si<spawns.length-1
+            || coords.some(function(c){ return c.block<si; }));
+          if(!structural) eligible=false;
+        }
         /* 原文有街道但座標街道對不上：同城市多筆時扣分，讓對得上的那筆先配 */
         if(geo.road && textSegs.some(isStreetSeg) && !matchedKind.road) score += 15000;
         /* 原文有小地名／區段（街道、城市、郡、州之外還有段）但座標小地名對不上 */
@@ -2290,7 +2362,11 @@ function assignCoords(spawns,coords){
       }
       if(co.block===si) score-=300;           /* 同區塊小加分 */
       score += Math.abs(co.order-si)*0.01;    /* 同分時照順序 */
-      pairs.push({si:si,ci:ci,score:score});
+      /* 對不起來的不進配對池：剩下的座標不硬塞給剩下的怪 */
+      if(eligible){
+        eligibleFor[ci]=true;
+        pairs.push({si:si,ci:ci,score:score});
+      }
     });
   });
   pairs.sort(function(a,b){return a.score-b.score;});
@@ -2299,6 +2375,11 @@ function assignCoords(spawns,coords){
     if(usedS[p.si]||usedC[p.ci]) return;
     usedS[p.si]=true; usedC[p.ci]=true;
     spawns[p.si].coord=coords[p.ci];
+  });
+  /* 跟任何一隻都對不上、沒配出去的座標（重複／多餘但對得起來的
+     座標不算對不上，不提醒） */
+  return coords.filter(function(co,ci){
+    return !usedC[ci] && !eligibleFor[ci];
   });
 }
 /* 座標反查地名層級（內部核對用）：小地名→區→城市→郡／省→大區→州／邦，
@@ -2648,6 +2729,7 @@ if(typeof document!=="undefined" && document.getElementById("input")){
   var parseBtn=document.getElementById("parseBtn");
   var toastEl=document.getElementById("toast");
   var current=[]; /* {spawn, text} */
+  var coordWarnings=[]; /* 對不上、沒硬配的座標提醒 */
   var toastTimer=null;
   function lineUrl(text){ return "https://line.me/R/msg/text/?"+encodeURIComponent(text); }
   function toast(msg){
@@ -2677,10 +2759,13 @@ if(typeof document!=="undefined" && document.getElementById("input")){
   function render(){
     resultsEl.innerHTML="";
     if(!current.length) return;
-    var warnings=[];
+    var warnings=coordWarnings.slice();
     current.forEach(function(c){ warnings=warnings.concat(c.spawn.warnings); });
     var missing=current.filter(function(c){return !c.spawn.coord;}).length;
-    if(missing) warnings.push("有 "+missing+" 筆沒有座標，已標「座標未提供」，補上座標再貼一次就會配好。");
+    if(missing && coordWarnings.length)
+      warnings.push("有 "+missing+" 筆沒有配到座標，已標「座標未提供」；對不上的座標沒有硬配，請確認座標或地名後再貼一次。");
+    else if(missing)
+      warnings.push("有 "+missing+" 筆沒有座標，已標「座標未提供」，補上座標再貼一次就會配好。");
 
     var head=document.createElement("div"); head.className="result-head";
     var h=document.createElement("h2"); h.textContent="解析結果（"+current.length+" 筆）";
@@ -2727,7 +2812,7 @@ if(typeof document!=="undefined" && document.getElementById("input")){
     backTop.textContent="⬆ 回到最上方並清除";
     backTop.addEventListener("click",function(){
       var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      input.value=""; current=[]; resultsEl.innerHTML=""; statusEl.textContent="";
+      input.value=""; current=[]; coordWarnings=[]; resultsEl.innerHTML=""; statusEl.textContent="";
       window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
     });
     backRow.appendChild(backTop);
@@ -2755,14 +2840,21 @@ if(typeof document!=="undefined" && document.getElementById("input")){
        地名照原文小地名＋城市，不用反查地名換掉原文 */
     var needGeo = coords.length>0;
     function finish(){
-      assignCoords(spawns,coords);
+      var mismatched=assignCoords(spawns,coords)||[];
+      coordWarnings=mismatched.length?[
+        "有 "+mismatched.length+" 組座標跟地名／國家對不起來，沒有硬配給任何一隻："
+        +mismatched.map(function(co){
+          return co.lat.toFixed(5)+","+co.lon.toFixed(5);
+        }).join("；")+"。請確認這組座標是不是別隻怪的。"
+      ]:[];
       spawns.forEach(function(s,i){
         reconcileSpawnGeo(s);
         if(!s.city) s.warnings.push("第 "+(i+1)+" 筆讀不到城市，只顯示國旗，請確認原文地點。");
       });
       current=spawns.map(function(s){return {spawn:s,text:""};});
       refreshTexts();
-      statusEl.textContent="解析完成："+spawns.length+" 筆，座標 "+coords.length+" 組。";
+      statusEl.textContent="解析完成："+spawns.length+" 筆，座標 "+coords.length+" 組。"
+        +(mismatched.length?"其中 "+mismatched.length+" 組對不上、未硬配。":"");
       parsing=false; parseBtn.disabled=false;
       resultsEl.scrollIntoView({behavior:"smooth",block:"start"});
     }
@@ -2793,7 +2885,7 @@ if(typeof document!=="undefined" && document.getElementById("input")){
   }
   parseBtn.addEventListener("click",doParse);
   document.getElementById("clearBtn").addEventListener("click",function(){
-    input.value=""; current=[]; resultsEl.innerHTML=""; statusEl.textContent=""; input.focus();
+    input.value=""; current=[]; coordWarnings=[]; resultsEl.innerHTML=""; statusEl.textContent=""; input.focus();
   });
   document.getElementById("sampleBtn").addEventListener("click",function(){
     var t1=Math.floor(Date.now()/1000)+19*60+40, t2=Math.floor(Date.now()/1000)+17*60+40;
