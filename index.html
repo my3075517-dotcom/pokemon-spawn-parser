@@ -175,7 +175,7 @@
       </ul>
       <p>天氣加成符號七種：☀️晴、☔️雨、⛅多雲、☁️陰、🪁風、⛄️雪、🌫️霧，放在第一行名稱＋性別之後、屬性圖示之前，如「路卡利歐 लुकारियो ♂ ☁️ 🥊⚙️」。各種頻道的標示都認：Discord 自訂表情（&lt;:sunny:…&gt;、&lt;:rainy:…&gt;、&lt;:partlycloudy:…&gt;、&lt;:cloudy:…&gt;、&lt;:windy:…&gt;、&lt;:snow:…&gt;、&lt;:fog:…&gt;，含 weather_sunny、partly_cloudy 等變體）、:sunny: 短碼、Unicode 圖示（☀️☔️⛅☁️🪁⛄️🌫️，🌧️🌦️🌤️🌬️🌨️❄️ 等變體也會歸到七種）、文字（Weather: Sunny、Sunny boosted、WB: Rainy、天氣：晴天）。只寫 Weather Boosted 沒寫哪種天氣時，會依寶可夢屬性反推（如皮卡丘電屬性→☔️）；雙屬性分屬不同天氣無法判斷時不亂猜，會提醒手動補符號。<b>原報怪沒標示天氣加成，第一行就不加天氣符號，不會自己依等級或屬性亂加</b>；地名（Sunny Isles）、招式名裡的天氣字（Powder Snow、Sunny Day）也不會誤判成天氣加成。</p>
       <p>地點以原報怪為準，輸出「國旗＋小地名＋城市」，最多兩段，第三段以後不顯示：原文 Yuanlin, Changhua, Taiwan → 🇹🇼 Yuanlin, Changhua，不會用座標反查的 Baitang Village, Dacun Township 換掉，也不會把反查的一堆地名打出來。座標反查只用來多筆配對、驗證國旗與時區；原文沒地名（或只寫國家名、中文城市名）時，才依座標補英文小地名＋城市。只有國家名改成國旗、不顯示國家英文名，如 Baitang Village, Dacun Township, Changhua County → 🇹🇼 Baitang Village, Dacun Township、Monzalbarba, Distrito Rural, Zaragoza, Aragon → 🇪🇸 Monzalbarba, Zaragoza、Sautron, Nantes → 🇫🇷 Sautron, Nantes、Bedford, Texas, United States → 🇺🇸 Bedford, Texas（Texas 是州不是國家，只有 United States／USA 換國旗）、Ubud, Bali, Indonesia → 🇮🇩 Ubud, Bali、Asker, Akershus, Norway → 🇳🇴 Asker, Akershus、Shinjuku, Tokyo, Japan → 🇯🇵 Shinjuku, Tokyo、Xinyi District, Taipei, Taiwan → 🇹🇼 Xinyi District, Taipei；不管原文寫 Indonesia, Ubud 還是 Ubud - Indonesia 都一樣。原文只有城市就只顯示城市，不依座標補郡／省／州，如 Versailles, France 加座標 → 🇫🇷 Versailles、San Marcos, California 加座標 → 🇺🇸 San Marcos, California（不補 San Diego County）；原文是美國城市＋郡（Richardson, Dallas County、Pittsville, Montgomery County）時，顯示改取州（🇺🇸 Richardson, Texas、🇺🇸 Pittsville, Texas），印尼縣同理改取島省，其他國家城市＋郡照留。美國地名別名（機場碼、暱稱、舊名等，如 ABQ、ACK、A2 Michigan）也會對上座標反查的正式地名，不會因此誤判座標對不上。同城市多隻時，內部仍依街道／小地名／區名與座標位置配對，不只看城市，街道不進顯示。重複的地名段只留一次、不冗長：城市與省／郡／州同名也只留一次，同名加 Village／District／City／Town／County／Province／State 等後綴也算重複、只留較完整的一個，如 Baitang, Baitang Village, Dacun Township, Changhua County → 🇹🇼 Baitang Village, Dacun Township，全世界地名都一樣。</p>
-      <p>國旗＋地名那行的下一行顯示 𝑳𝒐𝒄𝒂𝒍 𝒕𝒊𝒎𝒆: HH:MM，後面依座標加上當地 𝑼𝑻𝑪 時區（如 𝑳𝒐𝒄𝒂𝒍 𝒕𝒊𝒎𝒆: 12:00  𝑼𝑻𝑪+11、𝑼𝑻𝑪-8、𝑼𝑻𝑪+5:30；𝑼𝑻𝑪 為 0 時只寫 𝑼𝑻𝑪），群島與各州分開判斷，日光節約依當下日期自動計算；沒有座標就不顯示，署名在它之後。</p>
+      <p>國旗＋地名那行的下一行顯示 HH:MM 𝑳𝑻，後面依座標加上當地 𝑼𝑻𝑪 時區（如 12:00 𝑳𝑻  𝑼𝑻𝑪+11、𝑼𝑻𝑪-8、𝑼𝑻𝑪+5:30；𝑼𝑻𝑪 為 0 時只寫 𝑼𝑻𝑪），群島與各州分開判斷，日光節約依當下日期自動計算；沒有座標就不顯示，署名在它之後。</p>
       <p>進化／PvP 行的進化後名稱會翻成中文＋天城文，如「GL#1 as 沼王 क्वैगसायर · 1499 @ L29」、「進化：巨沼怪 स्वैम्पर्ट」，招式行在 PvP 行之前，每個招式前會加該招式自己的屬性圖示（如 🔥噴射火焰 / 💧水槍），招式行中英混合也可以，如「細雪 / Weather Ball Ice」會整理成「❄️細雪 / ❄️氣象球（冰）」。第一行永遠是原報怪那隻，進化名不會蓋掉它。排名與進化分兩行寫（如 Great League Rank 1／Evolution: Swampert L19.0 CP1498）也會併成「GL#1 as 巨沼怪 स्वैम्पर्ट · 1498 @ L19」一行；Cost: Stardust 8800, Candy 8, Candy XL 0 會翻成「成本：星星沙子 8800、糖果 8、糖果XL 0」。</p>
       <p>形態會保留並翻譯：地區形態（阿羅拉雷丘、伽勒爾泥巴魚、洗翠黏美龍、帕底亞烏波，屬性用該形態的）、花蓓蓓一家花色（花蓓蓓（紅花））、起源／別種、靈獸／化身、超級、小隕星核心等，第一行與進化／PvP 名都帶形態。進化名沒寫形態時會繼承原怪的地區／花色，如阿羅拉六尾進化寫「GL#1 as 阿羅拉九尾 नाइनटेल्स · 1500 @ L25」、花蓓蓓（紅花）進化是花潔夫人（紅花）；進化型沒有該地區形態就不加前綴（帕底亞烏波→土王）。</p>
       <p>傳 LINE：每隻怪都有自己的「傳 LINE 這筆」按鈕，按哪隻就傳哪隻，一隻一則，自己一隻一隻按。</p>
@@ -16913,7 +16913,7 @@ function localTimeLabel(lat,lon,date){
     var v={};
     parts.forEach(function(x){ v[x.type]=x.value; });
     if(v.hour===undefined || v.minute===undefined) return "";
-    return "𝑳𝒐𝒄𝒂𝒍 𝒕𝒊𝒎𝒆: "+String(+v.hour%24).padStart(2,"0")+":"+v.minute;
+    return String(+v.hour%24).padStart(2,"0")+":"+v.minute+" 𝑳𝑻";
   }catch(e){ return ""; }
 }
 /* 「Despawns 23 分鐘後 (18:03)」：括號是消失當地鐘點。原文可能
