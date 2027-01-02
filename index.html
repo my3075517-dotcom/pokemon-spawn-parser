@@ -15686,8 +15686,21 @@ function localityPlaceEdgeRescue(sp,co,info,geo){
             .test(p.addresstype)) return false;
     var bb=p.bbox;
     if(bb[1]-bb[0]>0.12 || bb[3]-bb[2]>0.18) return false;
-    if(co.lat<bb[0]-0.002 || co.lat>bb[1]+0.002
-       || co.lon<bb[2]-0.003 || co.lon>bb[3]+0.003) return false;
+    /* 節點合成小框（Nominatim node ±0.02°、跨度約 0.04°×0.04°，
+       非真邊界）框緣容差放寬到 0.013° 緯／0.019° 經：2027-01-03
+       Bartley Green, Worcestershire 例，Bartley Green 實際在
+       Birmingham, West Midlands、鄰 Worcestershire，組合正查
+       查無結果、改查小地名本身得 village 節點合成框
+       （緯度下限 52.4159），座標 52.40437,-2.00709 在框南緣外
+       約 0.0116°、反查 Frankley, Birmingham, West Midlands，
+       與正查共享 Birmingham／West Midlands 上層段，原文父段
+       Worcestershire 不在正查 display。真邊界框（跨度較大）維持
+       原 0.002°／0.003° 貼框容差，Matsubushi 遠座標照拒。 */
+    var syntheticBox=(bb[1]-bb[0]<=0.041 && bb[3]-bb[2]<=0.041);
+    var edgeLat=syntheticBox?0.013:0.002;
+    var edgeLon=syntheticBox?0.019:0.003;
+    if(co.lat<bb[0]-edgeLat || co.lat>bb[1]+edgeLat
+       || co.lon<bb[2]-edgeLon || co.lon>bb[3]+edgeLon) return false;
     var dispSegs=String(p.displayName||"").split(",")
       .map(function(x){return x.trim();}).filter(Boolean);
     if(!dispSegs.some(function(d){
@@ -15699,6 +15712,11 @@ function localityPlaceEdgeRescue(sp,co,info,geo){
       if(/\d/.test(d)) return false;
       if(placeSegMatch(firstSeg,d)) return false;
       if(geo.country && placeSegMatch(geo.country,d)) return false;
+      /* England 等構成國跟國家一樣不算上層段（Bartley Green
+         正查 display 含 England，反查 Manchester 也含 England，
+         只共享 England 不可救回） */
+      if(/^(england|scotland|wales|northern ireland)$/i.test(d))
+        return false;
       return geoNames.some(function(gn){
         return placeSegMatch(d,gn.name); });
     });
