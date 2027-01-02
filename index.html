@@ -162,7 +162,7 @@
         <li><b>純文字版</b>：:femalesign:、:IV~3:、:level:、:power:、:moveset:、「Despawns X 分鐘後」。</li>
         <li><b>暴力攻X</b>：Pokemon: 名稱 (973:…:1) 格式，括號第一個數字是圖鑑編號，名稱被截斷（如 Mr. Mime 只剩 Mr. (122:…)）也依編號認出魔牆人偶 #0122；第一行括號最後數字是性別代碼（01/1=♂、02/2=♀、03/3=⚲ 無性別）；這種格式不寫剩餘時間（Timestamp 不是消失時間），無城市／招式時依座標反查國旗＋小地名＋城市、時區與 local time，如座標在凡爾賽就輸出 🇫🇷 Notre-Dame, Versailles（最多兩段，只把 France 換國旗），招式行省略，體型保留。已知無性別寶可夢（如三湖神、鐵啞鈴）第一行也會加 ⚲。</li>
       </ul>
-      <p>多隻一起貼時，座標放前面、中間、每隻下面、集中列在最後都可以，順序跟排在哪隻下面都沒關係，會依國家／城市地理位置逐隻配對到對的那隻；座標不夠的會標「座標未提供」。<b>對不起來（國家／州矛盾，或地名跟座標反查一段都對不上、座標也不在原文地點範圍內，如桃園原文配到台北座標、Versailles 原文配到隔壁鎮座標）的座標不會硬亂配給剩下的怪</b>，那隻會標「座標未提供」，並提醒哪幾組座標沒配出去，請確認是不是別隻怪的座標。配對只看地理訊息對不對（街道／小地名／城市／州任一段對上，或座標落在原文地點範圍內），不看距離：多隻一起貼、兩隻只差幾公里，也各配各的。<b>唯一例外：只貼一隻 Pokedex100（:flag_xx: ***名稱***）＋一組座標時，邊境附近座標落在原文地點 10 公里內、但跨到隔壁城市／郡／州／國導致地名段對不上，視為同一隻照配；Pokedex100 貼兩隻以上、其他格式不管幾隻，都照舊嚴格，超過 10 公里也不配。</b>色違已開放的寶可夢會自動在最前面加 ✨。</p>
+      <p>多隻一起貼時，座標放前面、中間、每隻下面、集中列在最後都可以，順序跟排在哪隻下面都沒關係，會依國家／城市地理位置逐隻配對到對的那隻；座標不夠的會標「座標未提供」。<b>對不起來（國家／州矛盾，或地名跟座標反查一段都對不上、座標也不在原文地點範圍內，如桃園原文配到台北座標、Versailles 原文配到隔壁鎮座標）的座標不會硬亂配給剩下的怪</b>，那隻會標「座標未提供」，並提醒哪幾組座標沒配出去，請確認是不是別隻怪的座標。配對只看地理訊息對不對（街道／小地名／城市／州任一段對上，或座標落在原文地點範圍內），不看距離：多隻一起貼、兩隻只差幾公里，也各配各的。<b>唯一例外：只貼一隻 Pokedex100（:flag_xx: ***名稱***）＋一組座標時，邊境附近座標落在原文地點 20 公里內、但跨到隔壁城市／郡／州／國導致地名段對不上，視為同一隻照配；Pokedex100 貼兩隻以上、其他格式不管幾隻，都照舊嚴格，超過 20 公里也不配。</b>色違已開放的寶可夢會自動在最前面加 ✨。</p>
       <p><b>天氣加成圖表</b>（哪種天氣加成哪些屬性）：</p>
       <ul class="weather-chart" aria-label="天氣加成圖表">
         <li>☀️ 晴天：火🔥、草🌿、地面🌍</li>
@@ -2876,7 +2876,7 @@ function parseBlock(block,index,now){
   return {
     index:index, sp:sp, form:form, gender:parseGender(text,firstLine,sp),
     /* Pokedex100 緊湊格式（:flag_xx: ***Name*** …）：只貼一隻時
-       邊境附近 10 公里內段對不上也配（assignCoords），多隻／其他
+       邊境附近 20 公里內段對不上也配（assignCoords），多隻／其他
        格式照舊嚴格。***Name*** 是此格式特徵，*Name* 單星不算。 */
     pokedex100:/:flag_[a-z]{2}:\s*\*\*\*[^*\n]+\*\*\*/i.test(text),
     polygonX:polygonX,
@@ -15706,11 +15706,11 @@ function localityPlaceEdgeRescue(sp,co,info,geo){
 }
 /* Pokedex100 單隻邊境救回（2026-12-21 使用者定）：僅限只貼一隻
    Pokedex100 格式（:flag_xx: ***Name***）＋一組座標，座標落在
-   原文地點正查中心／範圍框邊緣 10 公里內、但反查段對不上
+   原文地點正查中心／範圍框邊緣 20 公里內、但反查段對不上
    （邊境附近跨到隔壁城市／郡／州／國，如 Weddington 原文、
    座標在 Charlotte；Dove Cove 原文、座標在 Fort Valley），
    視為同一隻照配。Pokedex100 貼兩隻以上、其他格式、超過
-   10 公里，一律照舊嚴格不配（Ekans Nice/Gers、Sultanbeyli
+   20 公里，一律照舊嚴格不配（Ekans Nice/Gers、Sultanbeyli
    多隻照拒）。正查結果須與原文國家相容、且 displayName 至少
    一段跟原文地名對上，避免正查挑到同國無關地點來救亂配。 */
 function pokedexBorderRescueKm(sp,co,spawns,coords,info){
@@ -15733,7 +15733,7 @@ function pokedexBorderRescueKm(sp,co,spawns,coords,info){
     var clon=Math.max(p.bbox[2],Math.min(p.bbox[3],co.lon));
     km=Math.min(km,distKm(co.lat,co.lon,clat,clon));
   }
-  return km<=10 ? km : null;
+  return km<=20 ? km : null;
 }
 function assignCoords(spawns,coords){
   /* 配對驗證：國家先分流，同城市多筆再依街道／小地名／區名／城市／郡／州
@@ -15751,8 +15751,8 @@ function assignCoords(spawns,coords){
      回傳：跟任何一隻都對不上、因此沒配出去的座標清單（提醒用） */
   var pairs=[];
   var eligibleFor={};   /* ci -> 是否至少跟一隻怪對得起來 */
-  /* Pokedex100 單隻邊境救回實際推翻拒配時標記（webhook 額外提醒用）；
-     每次配對重算，先清掉舊標記避免殘留誤提醒 */
+  /* Pokedex100 單隻邊境救回實際推翻拒配時標記（紀錄用）；
+     每次配對重算，先清掉舊標記避免殘留 */
   spawns.forEach(function(sp){
     sp.pokedexBorderRescued=false;
     sp.pokedexBorderRescueKm=null;
@@ -15793,13 +15793,13 @@ function assignCoords(spawns,coords){
         var bboxRescue=inPlaceBbox===true && sp.placePoint
           && (!sp.placePoint.countryCode || !sp.countryCode
               || countryCompatible(sp.placePoint.countryCode,sp.countryCode));
-        /* Pokedex100 單隻＋座標在原文地點 10 公里內：邊境跨界
+        /* Pokedex100 單隻＋座標在原文地點 20 公里內：邊境跨界
            段對不上／州國矛盾也配（多隻與其他格式回 null 照嚴格） */
         borderKm=pokedexBorderRescueKm(sp,co,spawns,coords,info);
         borderRescue=borderKm!==null;
         /* 救回是否真的推翻拒配（正常段對上配到的不算、不提醒）：
            國家／州矛盾、段全對不上且框外（或無正查證據又非結構證據）
-           本來都會拒配，靠 10 公里邊境規則才配 → 標記提醒飛過去查看 */
+           本來都會拒配，靠 20 公里邊境規則才配 → 標記救回 */
         if(borderRescue){
           var structural0=co.block===si && (spawns.length===1
             || si<spawns.length-1
@@ -16700,7 +16700,7 @@ function prepareCoordVerification(spawns,coords,opts){
          Kerkrade, NL）時，靠原文地點範圍框包含救回；正查不到／
          框外 assignCoords 照舊拒配，不會因此亂配。 */
       /* Pokedex100 只貼一隻＋一組座標：段對上但國家／州矛盾
-         （邊境跨界）也要正查，assignCoords 用 10 公里救回判斷；
+         （邊境跨界）也要正查，assignCoords 用 20 公里救回判斷；
          兩隻以上不查這條、照嚴格。 */
       var pokedexSingle=spawns.length===1 && coords.length===1
         && sp.pokedex100;
